@@ -65,6 +65,9 @@ kaggle.json
 # Lock files (opcional - alguns projetos versionam)
 # uv.lock
 
+# CatBoost artifacts
+catboost_info/
+
 # Temporary files
 *.log
 *.tmp

@@ -1,7 +1,7 @@
 [project]
 name = "desafio-cd-bioinfo"
 version = "0.1.0"
-description = "Add your description here"
+description = "Binary classification of protein sequences using MathFeature-extracted features and gradient boosting ensemble"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

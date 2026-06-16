@@ -1,173 +1,102 @@
-# 🧬 Desafio de Bioinformática - Classificação de Sequências Proteicas
+# Protein Sequence Classification
 
-Projeto de classificação binária de sequências de **proteínas** usando Machine Learning com features específicas de aminoácidos extraídas pela biblioteca MathFeature.
+Binary classification of protein (amino acid) sequences using numerical features extracted via [MathFeature](https://github.com/Bonidia/MathFeature) and gradient boosting ensembles.
 
-[![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://www.python.org/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Accuracy](https://img.shields.io/badge/Accuracy-86.0%25-brightgreen.svg)]()
+**Task:** Kaggle-style binary classification (Positive = 1, Negative = 0) of 3,880 training and 970 test protein sequences.
 
-## 📋 Sobre o Projeto
+**Best result:** 86.0% accuracy (CV), 94.0% ROC-AUC via Voting Ensemble of LightGBM, XGBoost, and CatBoost.
 
-Este projeto foi desenvolvido para o **Desafio de Ciência de Dados na Bioinformática InteliGente** (Kaggle), onde o objetivo é classificar sequências de **proteínas** (aminoácidos) em duas categorias: Positivo (1) e Negativo (0).
+## Pipeline
 
-### 🎯 Objetivos
-- ✅ Identificar que as sequências são de **proteínas**
-- ✅ Extrair features específicas de aminoácidos (AAC, DPC, Entropy)
-- ✅ Treinar ensemble de modelos gradient boosting
-- ✅ Alcançar alta acurácia (86%+) na classificação
+```
+data/raw/*.fa  →  preprocessing  →  feature_extraction  →  concatenate  →  complete_analysis
+```
 
-### 📊 Resultados Finais
+Sequentially run the notebooks in `notebooks/`:
 
-| Modelo | Acurácia (CV) | ROC-AUC | F1-Score |
-|--------|---------------|---------|----------|
-| **🏆 Ensemble (Top 3)** | **86.0%** | **94.0%** | **85.8%** |
+| Notebook | Purpose |
+|----------|---------|
+| `preprocessing.ipynb` | Sequence counting, length statistics, redundancy check |
+| `feature_extraction.ipynb` | Extract AAC (20), DPC (400), CNC (80), and Shannon Entropy (2) → 502 features |
+| `concatenate.ipynb` | Merge individual feature CSVs into unified train/test datasets |
+| `complete_analysis.ipynb` | EDA, baseline modeling, Optuna tuning, ensemble, submission |
+
+## Features
+
+| Feature Type | Count | Description |
+|-------------|-------|-------------|
+| AAC | 20 | Frequency of each of the 20 amino acids |
+| DPC | 400 | Frequency of consecutive amino acid pairs (20×20) |
+| CNC | 80 | Complex networks-based graph descriptors (k=3) |
+| Shannon Entropy | 2 | Sequence randomness / complexity |
+
+## Results
+
+| Model | Accuracy (CV) | ROC-AUC | F1-Score |
+|-------|--------------|---------|----------|
+| **Voting Ensemble (Top 3)** | **86.0%** | **94.0%** | **85.8%** |
 | LightGBM | 85.3% | 93.4% | 85.2% |
 | XGBoost | 85.1% | 93.1% | 84.9% |
 | Random Forest | 84.7% | 93.2% | 84.3% |
 | CatBoost | 85.1% | 93.1% | 84.9% |
 | MLP (sklearn) | 83.0% | 91.8% | 82.8% |
-| Keras DNN | 78.9% | - | - |
+| Keras DNN | 78.9% | — | — |
 
-**Features:** 430 (AAC + DPC + Entropy Shannon)  
-**Métrica do Kaggle:** Acurácia
+Validation: 5-fold stratified cross-validation. Metric: accuracy (Kaggle standard).
 
-## 🗂️ Estrutura do Projeto
+## Setup
 
-```
-desafio_ml_Bioinfo/
-├── README.md                          # Este arquivo
-├── LICENSE                            # Licença MIT
-├── pyproject.toml                     # Configuração do projeto (uv)
-│
-├── data/                              # Dados do desafio
-│   ├── raw/                           # Dados originais
-│   │   ├── Pos_train_fasta.txt        # 1.940 sequências positivas
-│   │   ├── Neg_train_fasta.txt        # 1.940 sequências negativas
-│   │   └── seqs_test.txt              # 970 sequências de teste
-│   └── processed/                     # Dados processados
-│       ├── train_combined.fasta       # Treino combinado com labels
-│       ├── train_features.csv         # 430 features de treino
-│       ├── test_features.csv          # 430 features de teste
-│       ├── features_aac_*.csv         # AAC (20 features)
-│       ├── features_dpc_*.csv         # DPC (400 features)
-│       ├── features_entropy_*.csv     # Entropy Shannon (~10)
-│       └── submission.csv             # Predições finais (Kaggle)
-│
-├── notebooks/                         # Análises Jupyter
-│   ├── 01_exploracao_dados.ipynb      # EDA + detecção de proteínas
-│   ├── 02_feature_engineering.ipynb   # Extração AAC/DPC/Entropy
-│   └── 03_modelagem.ipynb             # Baseline + Ensemble + Keras
-│
-├── results/                           # Resultados e submissões
-│   └── submission.csv                 # Última submissão
-│
-└── MathFeature/                       # Biblioteca clonada
-    ├── methods/
-    │   ├── ExtractionTechniques-Protein.py  # AAC, DPC, TPC
-    │   ├── EntropyClass.py                  # Entropy Shannon
-    │   └── Mappings-Protein.py              # Mapeamentos numéricos
-    └── ...
-```
-
-## �🚀 Como Usar
-
-### 1. Pré-requisitos
+### Prerequisites
 
 - Python 3.11+
-- [uv](https://github.com/astral-sh/uv) (gerenciador de pacotes)
-
-### 2. Instalação
+- [MathFeature](https://github.com/Bonidia/MathFeature.git) (clone into repo root)
 
 ```bash
-# Clone o repositório
-git clone https://github.com/seu-usuario/desafio_ml_Bioinfo.git
-cd desafio_ml_Bioinfo
-
-# Crie o ambiente virtual com uv
-uv venv .venv
-source .venv/bin/activate  # Linux/Mac
-
-# Instale as dependências
-uv sync
-
-# Clone a biblioteca MathFeature
 git clone https://github.com/Bonidia/MathFeature.git
 ```
 
-### 3. Preparação dos Dados
+### Option A: conda
 
-Coloque os arquivos FASTA na pasta `data/raw/`:
-- `Pos_train_fasta.txt` - Sequências positivas (treino)
-- `Neg_train_fasta.txt` - Sequências negativas (treino)
-- `seqs_test.txt` - Sequências de teste
+```bash
+conda env create -f environment.yml
+conda activate desafio-ml-bioinfo
+```
 
-### 4. Execução dos Notebooks
+### Option B: uv
 
-Execute os notebooks na ordem:
+```bash
+uv venv .venv
+source .venv/bin/activate
+uv sync
+```
 
-1. **01_exploracao_dados.ipynb** - EDA e detecção de proteínas
-2. **02_feature_engineering.ipynb** - Extração AAC + DPC + Entropy (430 features)
-3. **03_modelagem.ipynb** - Baseline + Ensemble + Keras DNN + Predição
+## Reproducing
 
-### 5. Geração de Submission
+1. Place FASTA files in `data/raw/`:
+   - `Neg_train_fasta.fa` — Negative training sequences
+   - `Pos_train_fasta.fa` — Positive training sequences
+   - `seqs_test.fa` — Test sequences
+2. Run notebooks in order: `preprocessing` → `feature_extraction` → `concatenate` → `complete_analysis`
+3. Submission: `results/submission.csv` (format: `ID,TARGET`)
 
-O notebook `03_modelagem.ipynb` gera automaticamente o arquivo `results/submission.csv` com as predições do modelo ensemble, pronto para submissão no Kaggle (formato: ID,TARGET).
+## Project Structure
 
-## 🔧 Tecnologias Utilizadas
+```
+├── data/
+│   ├── raw/              # FASTA input files
+│   └── processed/        # Extracted feature CSVs
+├── notebooks/            # Jupyter notebooks (pipeline order)
+├── results/              # Submission file and evaluation figures
+├── MathFeature/          # External feature extraction library
+├── environment.yml       # Conda environment
+├── pyproject.toml        # uv / pip project metadata
+└── README.md
+```
 
-- **Python 3.11+** - Linguagem principal
-- **uv** - Gerenciador de pacotes e ambiente virtual
-- **Biopython** - Manipulação de sequências FASTA
-- **MathFeature** - Extração de features de proteínas
-- **scikit-learn** - Modelos de ML e pipeline
-- **LightGBM, XGBoost, CatBoost** - Gradient boosting
-- **TensorFlow/Keras** - Deep learning (exploratório)
-- **pandas, numpy** - Manipulação de dados
-- **matplotlib, seaborn** - Visualizações
+## Tech Stack
 
-## Metodologia
+Python 3.11, scikit-learn, LightGBM, XGBoost, CatBoost, Optuna, TensorFlow/Keras, MathFeature, Biopython, pandas, numpy, matplotlib, seaborn.
 
-### 1. Exploração dos Dados (`01_exploracao_dados.ipynb`)
-- Análise de 3.880 sequências de treino (1.940 positivas, 1.940 negativas)
-- 970 sequências de teste
-- **Detecção do tipo de sequência:** Aminoácidos (proteínas)
-- Verificação de balanceamento, redundância e caracteres inválidos
+## License
 
-### 2. Extração de Features (`02_feature_engineering.ipynb`)
-Foram extraídas **430 features** usando a biblioteca **MathFeature** com métodos específicos para proteínas:
-
-- **AAC (Amino Acid Composition):** 20 features
-  - Frequência de cada um dos 20 aminoácidos
-  - Captura a composição global da proteína
-  
-- **DPC (Dipeptide Composition):** 400 features
-  - Frequência de todos os pares consecutivos de aminoácidos (20x20)
-  - Captura padrões locais e ordem das sequências
-  
-- **Entropy Shannon:** ~3 features
-  - Medida de aleatoriedade/complexidade da sequência
-  - Cálculo de entropia em diferentes janelas
-
-### 3. Modelagem (`03_modelagem.ipynb`)
-
-#### Baseline com 7 Modelos:
-- Logistic Regression
-- Random Forest
-- XGBoost
-- **LightGBM** (melhor individual: 85.3%)
-- SVM Linear
-- MLP (sklearn)
-- CatBoost
-
-#### Ensemble (Voting Classifier):
-- Votação dos **top 3 modelos** por acurácia
-- Resultado: **86.0% de acurácia** (ganho de ~1% sobre melhor individual)
-
-#### Exploração com Deep Learning:
-- Keras DNN (512→256→128→64 neurônios, BatchNorm, Dropout, L2)
-- Resultado: 78.9% (inferior aos modelos tree-based)
-- Para datasets tabulares pequenos (~4k amostras), gradient boosting supera deep learning
-
-**Validação:** 5-Fold Stratified Cross-Validation
-
-**Nota:** Este projeto foi desenvolvido para fins educacionais como parte do Desafio de Ciência de Dados na Bioinformática InteliGente.
+MIT
